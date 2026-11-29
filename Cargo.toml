@@ -1,0 +1,8 @@
+[workspace]
+members = ["bereg-alloc", "bereg-abi", "bereg-api", "bereg-port-host", "bereg-services", "bereg-kernel"]
+resolver = "2"
+
+# Debug frames overflow the 1024-byte image stack and land on the transport window.
+# Level 1 keeps a poll inside that stack.
+[profile.dev]
+opt-level = 1

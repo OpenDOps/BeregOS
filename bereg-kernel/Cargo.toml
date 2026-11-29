@@ -1,0 +1,12 @@
+[package]
+name = "bereg-kernel"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+bereg-abi = { path = "../bereg-abi" }
+bereg-alloc = { path = "../bereg-alloc" }
+bereg-api = { path = "../bereg-api" }
+bereg-port-host = { path = "../bereg-port-host" }
+bereg-services = { path = "../bereg-services" }

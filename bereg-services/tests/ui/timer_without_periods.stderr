@@ -1,0 +1,15 @@
+error[E0080]: evaluation panicked: a timer lists periods
+ --> tests/ui/timer_without_periods.rs:3:18
+  |
+3 | const _: Timer = Timer::new("timx", &[]);
+  |                  ^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `_` failed inside this call
+  |
+note: inside `Timer::new`
+ --> $RUST/core/src/panic.rs
+  |
+  = note: the failure occurred here
+  |
+ ::: src/lib.rs
+  |
+  |             panic!("a timer lists periods");
+  |             ------------------------------- in this macro invocation

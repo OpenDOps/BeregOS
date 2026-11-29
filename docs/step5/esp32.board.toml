@@ -1,0 +1,175 @@
+# ESP32-DevKitC V4, ESP32-WROOM-32E, 4 MB flash.
+# Header names are J2 and J3 from the Espressif DevKitC V4 user guide,
+# pin 1 at the antenna end, USB at the other end.
+# The Mac gates do not link this file. They check it against host.board.toml by mode.
+# The image receives the pin id from its config. The pad stays in this table.
+
+name = "esp32-devkitc-v4"
+mcu = "ESP32-WROOM-32E"
+
+# Grant pool, not the 520 KB of SRAM. The radio takes its own share once it is on.
+ram_bytes = 65536
+grant_cap = 8192
+
+[flash]
+device = "internal"
+bytes = 4194304
+erase_bytes = 4096
+layout = "per-image"
+boot = "esp-idf"
+
+[console]
+peripheral = "uart0"
+tx = "GPIO1"
+rx = "GPIO3"
+
+# One LEDC timer per pin, high speed, so a 5 ms period on ledc.timer0 leaves the others at 20 ms.
+# ADC2 on these pads is unused. PWM still runs while the radio is on.
+
+[[timer]]
+id = "ledc.timer0"
+periods_us = [20000, 5000]
+
+[[timer]]
+id = "ledc.timer1"
+periods_us = [20000]
+
+[[timer]]
+id = "ledc.timer2"
+periods_us = [20000]
+
+[[timer]]
+id = "ledc.timer3"
+periods_us = [20000]
+
+[[pin]]
+id = "ledc0"
+timer = "ledc.timer0"
+channel = 0
+speed = "high"
+modes = ["pwm", "gpio"]
+pad = "GPIO25"
+header = "J2-9"
+idle = "low"
+
+[[pin]]
+id = "ledc1"
+timer = "ledc.timer1"
+channel = 1
+speed = "high"
+modes = ["pwm", "gpio"]
+pad = "GPIO26"
+header = "J2-10"
+idle = "low"
+
+[[pin]]
+id = "ledc2"
+timer = "ledc.timer2"
+channel = 2
+speed = "high"
+modes = ["pwm", "gpio"]
+pad = "GPIO27"
+header = "J2-11"
+idle = "low"
+
+[[pin]]
+id = "ledc3"
+timer = "ledc.timer3"
+channel = 3
+speed = "high"
+modes = ["pwm", "gpio"]
+pad = "GPIO32"
+header = "J2-7"
+idle = "low"
+
+# Flash, console, strapping, and input-only pads. GPIO14 pulses at boot on MTMS.
+
+[[pin]]
+id = "u0txd"
+modes = ["reserved"]
+pad = "GPIO1"
+
+[[pin]]
+id = "u0rxd"
+modes = ["reserved"]
+pad = "GPIO3"
+
+[[pin]]
+id = "strap.gpio0"
+modes = ["reserved"]
+pad = "GPIO0"
+
+[[pin]]
+id = "strap.gpio2"
+modes = ["reserved"]
+pad = "GPIO2"
+
+[[pin]]
+id = "strap.gpio5"
+modes = ["reserved"]
+pad = "GPIO5"
+
+[[pin]]
+id = "strap.gpio12"
+modes = ["reserved"]
+pad = "GPIO12"
+
+[[pin]]
+id = "strap.gpio14"
+modes = ["reserved"]
+pad = "GPIO14"
+
+[[pin]]
+id = "strap.gpio15"
+modes = ["reserved"]
+pad = "GPIO15"
+
+[[pin]]
+id = "flash.clk"
+modes = ["reserved"]
+pad = "GPIO6"
+
+[[pin]]
+id = "flash.d0"
+modes = ["reserved"]
+pad = "GPIO7"
+
+[[pin]]
+id = "flash.d1"
+modes = ["reserved"]
+pad = "GPIO8"
+
+[[pin]]
+id = "flash.d2"
+modes = ["reserved"]
+pad = "GPIO9"
+
+[[pin]]
+id = "flash.d3"
+modes = ["reserved"]
+pad = "GPIO10"
+
+[[pin]]
+id = "flash.cmd"
+modes = ["reserved"]
+pad = "GPIO11"
+
+[[pin]]
+id = "input.gpio34"
+modes = ["reserved"]
+pad = "GPIO34"
+
+[[pin]]
+id = "input.gpio35"
+modes = ["reserved"]
+pad = "GPIO35"
+
+[[pin]]
+id = "input.gpio36"
+modes = ["reserved"]
+pad = "GPIO36"
+
+[[pin]]
+id = "input.gpio39"
+modes = ["reserved"]
+pad = "GPIO39"

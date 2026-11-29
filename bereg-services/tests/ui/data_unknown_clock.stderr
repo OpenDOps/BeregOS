@@ -1,0 +1,22 @@
+error[E0080]: evaluation panicked: a data pin names a clock that is not declared
+  --> tests/ui/data_unknown_clock.rs:3:18
+   |
+ 3 |   const _: Board = Board::new(
+   |  __________________^
+ 4 | |     None,
+ 5 | |     None,
+ 6 | |     1024,
+...  |
+31 | |     )],
+32 | | );
+   | |_^ evaluation of `_` failed inside this call
+   |
+note: inside `Board::new`
+  --> $RUST/core/src/panic.rs
+   |
+   = note: the failure occurred here
+   |
+  ::: src/lib.rs
+   |
+   |                     panic!("a data pin names a clock that is not declared");
+   |                     ------------------------------------------------------- in this macro invocation

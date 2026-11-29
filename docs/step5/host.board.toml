@@ -1,0 +1,52 @@
+# Mac stand-in. The step 5 gates compile this file.
+# The executor tests link this table. The two PCB files are checked against it by mode.
+# Edges are a log. This file has no pads.
+# No product role is named here. Management attaches a pin to an image index.
+
+ram_bytes = 16384
+grant_cap = 8192
+
+[flash]
+device = "file"
+erase_bytes = 4096
+layout = "per-image"
+
+# tim1 is alone and allows 5 ms. tim4 is one counter for tim4.ch4 and tim4.ch3,
+# and it allows 20 ms and 5 ms, so a store on one channel can try to retune the
+# other. That is the case the Timer rule refuses. tim3 allows only 20 ms.
+
+[[timer]]
+id = "tim1"
+periods_us = [20000, 5000]
+
+[[timer]]
+id = "tim4"
+periods_us = [20000, 5000]
+
+[[timer]]
+id = "tim3"
+periods_us = [20000]
+
+[[pin]]
+id = "tim1.ch1"
+timer = "tim1"
+modes = ["pwm", "gpio"]
+idle = "low"
+
+[[pin]]
+id = "tim4.ch4"
+timer = "tim4"
+modes = ["pwm", "gpio"]
+idle = "low"
+
+[[pin]]
+id = "tim4.ch3"
+timer = "tim4"
+modes = ["pwm", "gpio"]
+idle = "low"
+
+[[pin]]
+id = "tim3.ch1"
+timer = "tim3"
+modes = ["pwm", "gpio"]
+idle = "low"

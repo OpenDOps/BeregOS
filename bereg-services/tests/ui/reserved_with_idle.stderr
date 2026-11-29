@@ -1,0 +1,27 @@
+error[E0080]: evaluation panicked: reserved is the only mode, with no timer and no idle
+  --> tests/ui/reserved_with_idle.rs:3:16
+   |
+ 3 |   const _: Pin = Pin::new(
+   |  ________________^
+ 4 | |     "held",
+ 5 | |     &[Mode::Reserved],
+ 6 | |     None,
+...  |
+16 | |     None,
+17 | | );
+   | |_^ evaluation of `_` failed inside this call
+   |
+note: inside `bereg_services::Pin::new`
+  --> src/lib.rs
+   |
+   |         pin.check();
+   |         ^^^^^^^^^^^
+note: inside `bereg_services::Pin::check`
+  --> $RUST/core/src/panic.rs
+   |
+   = note: the failure occurred here
+   |
+  ::: src/lib.rs
+   |
+   |             panic!("reserved is the only mode, with no timer and no idle");
+   |             -------------------------------------------------------------- in this macro invocation

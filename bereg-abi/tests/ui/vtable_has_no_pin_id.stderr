@@ -1,0 +1,23 @@
+error[E0609]: no field `pad` on type `&Vtable`
+ --> tests/ui/vtable_has_no_pin_id.rs:4:20
+  |
+4 |     let _ = vtable.pad;
+  |                    ^^^ unknown field
+  |
+  = note: available fields are: `alloc`, `free`, `sleep`, `abi_version`, `open` ... and 11 others
+
+error[E0609]: no field `catalog_id` on type `&Vtable`
+ --> tests/ui/vtable_has_no_pin_id.rs:8:20
+  |
+8 |     let _ = vtable.catalog_id;
+  |                    ^^^^^^^^^^ unknown field
+  |
+  = note: available fields are: `alloc`, `free`, `sleep`, `abi_version`, `open` ... and 11 others
+
+error[E0609]: no field `config_row` on type `&Vtable`
+  --> tests/ui/vtable_has_no_pin_id.rs:12:13
+   |
+12 |     (vtable.config_row)(ctx);
+   |             ^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `alloc`, `free`, `sleep`, `abi_version`, `open` ... and 11 others

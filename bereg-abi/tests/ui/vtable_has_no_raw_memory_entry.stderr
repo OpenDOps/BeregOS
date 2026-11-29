@@ -1,0 +1,35 @@
+error[E0609]: no field `raw_address` on type `&Vtable`
+ --> tests/ui/vtable_has_no_raw_memory_entry.rs:4:20
+  |
+4 |     let _ = vtable.raw_address;
+  |                    ^^^^^^^^^^^ unknown field
+  |
+  = note: available fields are: `alloc`, `free`, `sleep`, `abi_version`, `open` ... and 11 others
+
+error[E0061]: this function takes 3 arguments but 4 arguments were supplied
+ --> tests/ui/vtable_has_no_raw_memory_entry.rs:8:5
+  |
+8 |     (vtable.alloc)(ctx, 4, 4, addr);
+  |     ^^^^^^^^^^^^^^            ---- unexpected argument #4 of type `*mut u8`
+  |
+help: remove the extra argument
+  |
+8 -     (vtable.alloc)(ctx, 4, 4, addr);
+8 +     (vtable.alloc)(ctx, 4, 4);
+  |
+
+error[E0609]: no field `socket` on type `&Vtable`
+  --> tests/ui/vtable_has_no_raw_memory_entry.rs:12:20
+   |
+12 |     let _ = vtable.socket;
+   |                    ^^^^^^ unknown field
+   |
+   = note: available fields are: `alloc`, `free`, `sleep`, `abi_version`, `open` ... and 11 others
+
+error[E0609]: no field `pin_alloc` on type `&Vtable`
+  --> tests/ui/vtable_has_no_raw_memory_entry.rs:16:20
+   |
+16 |     let _ = vtable.pin_alloc;
+   |                    ^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `alloc`, `free`, `sleep`, `abi_version`, `open` ... and 11 others

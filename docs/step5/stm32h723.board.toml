@@ -1,0 +1,251 @@
+# NUCLEO-H723ZG, MB1364, STM32H723ZGT6.
+# Pads and alternate functions are from UM2407 Rev 6.
+# The Mac gates do not link this file. They check it against host.board.toml by mode.
+# The image receives the pin id from its config. The pad stays in this table.
+
+name = "nucleo-h723zg"
+mcu = "STM32H723ZGT6"
+
+# Grant pool, not the 564 KB of SRAM.
+ram_bytes = 65536
+grant_cap = 8192
+
+[flash]
+device = "internal"
+bytes = 1048576
+erase_bytes = 131072
+layout = "compact"
+qspi = false
+boot = "mcuboot"
+
+[console]
+peripheral = "usart3"
+tx = "PD8"
+rx = "PD9"
+
+# tim1 is alone on TIM1, so a 5 ms period does not retune another channel.
+# D5 (PE11, TIM1_CH2) and D3 (PE13, TIM1_CH3) are left out of the catalog.
+# tim4 is one counter for tim4.ch4 and tim4.ch3. It allows only 20 ms.
+
+[[timer]]
+id = "tim1"
+periods_us = [20000, 5000]
+
+[[timer]]
+id = "tim4"
+periods_us = [20000]
+
+[[timer]]
+id = "tim3"
+periods_us = [20000]
+
+[[pin]]
+id = "tim1.ch1"
+timer = "tim1"
+modes = ["pwm", "gpio"]
+pad = "PE9"
+af = 1
+header = "D6"
+idle = "low"
+
+[[pin]]
+id = "tim4.ch4"
+timer = "tim4"
+modes = ["pwm", "gpio"]
+pad = "PD15"
+af = 2
+header = "D9"
+idle = "low"
+
+[[pin]]
+id = "tim4.ch3"
+timer = "tim4"
+modes = ["pwm", "gpio"]
+pad = "PD14"
+af = 2
+header = "D10"
+idle = "low"
+
+[[pin]]
+id = "tim3.ch1"
+timer = "tim3"
+modes = ["pwm", "gpio"]
+pad = "PA6"
+af = 2
+header = "D12"
+idle = "low"
+
+# Console and Ethernet stay reserved. JP6 and the RMII solder bridges stay fitted.
+# SB39 is on and SB47 is off, so LD1 is PB0 and D13 (PA5) is not the LED.
+# LD1, LD2, LD3, B1, and USB are gpio below. They are not reserved.
+# QSPI pads PG6, PB2, PD11, PD12, and PD13 are on the Zio header. No NOR is fitted,
+# so they are not in this catalog. App slots stay in internal flash.
+
+[[pin]]
+id = "usart3.tx"
+modes = ["reserved"]
+pad = "PD8"
+
+[[pin]]
+id = "usart3.rx"
+modes = ["reserved"]
+pad = "PD9"
+
+[[pin]]
+id = "eth.refclk"
+modes = ["reserved"]
+pad = "PA1"
+
+[[pin]]
+id = "eth.mdio"
+modes = ["reserved"]
+pad = "PA2"
+
+[[pin]]
+id = "eth.mdc"
+modes = ["reserved"]
+pad = "PC1"
+
+[[pin]]
+id = "eth.crs_dv"
+modes = ["reserved"]
+pad = "PA7"
+
+[[pin]]
+id = "eth.rxd0"
+modes = ["reserved"]
+pad = "PC4"
+
+[[pin]]
+id = "eth.rxd1"
+modes = ["reserved"]
+pad = "PC5"
+
+[[pin]]
+id = "eth.tx_en"
+modes = ["reserved"]
+pad = "PG11"
+
+[[pin]]
+id = "eth.txd0"
+modes = ["reserved"]
+pad = "PG13"
+
+[[pin]]
+id = "eth.txd1"
+modes = ["reserved"]
+pad = "PB13"
+
+# Onboard loads. These pads stay usable. The LED or the button is a load on the
+# same wire. USB is a GPIO when SB21 and SB22 are open.
+# An LED rests driven low. The button and USB rest as inputs and are never driven.
+
+[[pin]]
+id = "ld1"
+modes = ["gpio"]
+pad = "PB0"
+header = "D33"
+idle = "low"
+
+[[pin]]
+id = "ld2"
+modes = ["gpio"]
+pad = "PE1"
+idle = "low"
+
+[[pin]]
+id = "ld3"
+modes = ["gpio"]
+pad = "PB14"
+idle = "low"
+
+[[pin]]
+id = "b1"
+modes = ["gpio"]
+pad = "PC13"
+idle = "float"
+
+[[pin]]
+id = "usb.dm"
+modes = ["gpio"]
+pad = "PA11"
+idle = "float"
+
+[[pin]]
+id = "usb.dp"
+modes = ["gpio"]
+pad = "PA12"
+idle = "float"
+
+# Ten PDM microphones. Each clock and data pin rests as an input.
+# Each data pin is one pair: select of one mic to GND,
+# select of the other to 3V3, both data pins tied together. Every CLK pin
+# goes to PE5. SAI1 has three PDM data pins on this package, SAI4 adds one
+# that is not also Ethernet, and the last pair is DFSDM.
+# A5 is PF10 only after SB60 is open. SB60 on leaves PF10 as the analog input.
+
+[[pin]]
+id = "mic.clk"
+modes = ["pdm"]
+pad = "PE5"
+af = 2
+header = "D58"
+function = "SAI1_CK2"
+mics = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+idle = "float"
+role = "clock"
+
+[[pin]]
+id = "mic.d1"
+modes = ["pdm"]
+pad = "PE6"
+af = 2
+header = "D59"
+function = "SAI1_D1"
+mics = [1, 2]
+idle = "float"
+clock = "mic.clk"
+
+[[pin]]
+id = "mic.d2"
+modes = ["pdm"]
+pad = "PE4"
+af = 2
+header = "D57"
+function = "SAI1_D2"
+mics = [3, 4]
+idle = "float"
+clock = "mic.clk"
+
+[[pin]]
+id = "mic.d3"
+modes = ["pdm"]
+pad = "PF10"
+af = 2
+header = "A5"
+function = "SAI1_D3"
+mics = [5, 6]
+idle = "float"
+clock = "mic.clk"
+
+[[pin]]
+id = "mic.d4"
+modes = ["pdm"]
+pad = "PD6"
+af = 1
+header = "D52"
+function = "SAI4_D1"
+mics = [7, 8]
+idle = "float"
+clock = "mic.clk"
+
+[[pin]]
+id = "mic.d5"
+modes = ["pdm"]
+pad = "PC7"
+af = 4
+header = "D21"
+function = "DFSDM1_DATIN3"
+mics = [9, 10]
+idle = "float"
+clock = "mic.clk"

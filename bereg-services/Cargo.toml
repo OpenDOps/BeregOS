@@ -1,0 +1,12 @@
+[package]
+name = "bereg-services"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+bereg-abi = { path = "../bereg-abi" }
+
+[dev-dependencies]
+bereg-abi = { path = "../bereg-abi" }
+trybuild = "1.0"

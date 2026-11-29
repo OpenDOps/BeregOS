@@ -1,0 +1,11 @@
+[package]
+name = "bereg-abi"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+syn = { version = "3", features = ["full", "extra-traits", "visit"] }
+trybuild = "1.0"

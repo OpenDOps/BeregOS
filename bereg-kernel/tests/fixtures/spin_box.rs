@@ -1,0 +1,47 @@
+//! Spins with a live box. Kill skips `Drop`, so `OS_APP_DROPS` stays 0.
+
+use bereg_abi::{AppCtx, AppHeader, PollStatus, ABI_VERSION, MAGIC};
+
+use std::sync::atomic::{AtomicU32, Ordering};
+
+#[no_mangle]
+pub static OS_APP_POLLS: AtomicU32 = AtomicU32::new(0);
+
+#[no_mangle]
+pub static OS_APP_DROPS: AtomicU32 = AtomicU32::new(0);
+
+/// Set once the spin loop is the only thing running.
+#[no_mangle]
+pub static OS_APP_SPINNING: AtomicU32 = AtomicU32::new(0);
+
+struct DropCount(u32);
+
+impl Drop for DropCount {
+    fn drop(&mut self) {
+        OS_APP_DROPS.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+extern "C" fn app_poll(ctx: *mut AppCtx) -> PollStatus {
+    OS_APP_POLLS.fetch_add(1, Ordering::Relaxed);
+    bereg_api::enter(ctx, || {
+        let held = bereg_api::GrantBox::new(DropCount(1)).unwrap();
+        OS_APP_SPINNING.store(1, Ordering::Release);
+        while OS_APP_SPINNING.load(Ordering::Acquire) == 1 {
+            core::hint::spin_loop();
+        }
+        drop(held);
+    });
+    PollStatus::Ready
+}
+
+#[no_mangle]
+pub static OS_APP_HEADER: AppHeader = AppHeader {
+    magic: MAGIC,
+    abi: ABI_VERSION,
+    grant_bytes: 4096,
+    window_bytes: 0,
+    entry: app_poll,
+    pin_count: 0,
+    pins: core::ptr::null(),
+};

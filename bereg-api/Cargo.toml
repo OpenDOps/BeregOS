@@ -1,0 +1,8 @@
+[package]
+name = "bereg-api"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+bereg-abi = { path = "../bereg-abi" }
