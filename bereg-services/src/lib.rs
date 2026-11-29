@@ -72,6 +72,10 @@ pub struct Pin {
     pub role: Option<&'static str>,
     /// The clock pin a data pin uses.
     pub clock: Option<&'static str>,
+    /// `"window"` when the pin keeps a sliding input history.
+    pub input: Option<&'static str>,
+    /// The period, in microseconds, that a window pin keeps.
+    pub window_us: Option<u32>,
 }
 
 impl Pin {
@@ -91,6 +95,8 @@ impl Pin {
         mics: &'static [u32],
         role: Option<&'static str>,
         clock: Option<&'static str>,
+        input: Option<&'static str>,
+        window_us: Option<u32>,
     ) -> Self {
         let pin = Self {
             id,
@@ -106,6 +112,8 @@ impl Pin {
             mics,
             role,
             clock,
+            input,
+            window_us,
         };
         pin.check();
         pin
@@ -130,12 +138,13 @@ impl Pin {
         let mut reserved = false;
         let mut pwm = false;
         let mut pdm = false;
+        let mut gpio = false;
         while index < self.modes.len() {
             match self.modes[index] {
                 Mode::Reserved => reserved = true,
                 Mode::Pwm => pwm = true,
                 Mode::Pdm => pdm = true,
-                Mode::Gpio => {}
+                Mode::Gpio => gpio = true,
             }
             index += 1;
         }
@@ -165,6 +174,29 @@ impl Pin {
         }
         if pdm && !clock_role && self.clock.is_none() {
             panic!("a data pin names a clock");
+        }
+        let window = match self.input {
+            Some(input) => {
+                if !same(input, "window") {
+                    panic!("input is window");
+                }
+                true
+            }
+            None => false,
+        };
+        if window {
+            let period = match self.window_us {
+                Some(period) => period,
+                None => panic!("a window names its period"),
+            };
+            if period == 0 {
+                panic!("a window names its period");
+            }
+        } else if self.window_us.is_some() {
+            panic!("window_us belongs on a window");
+        }
+        if window && (reserved || clock_role || !(gpio || pdm)) {
+            panic!("a window belongs on an input pin");
         }
     }
 }

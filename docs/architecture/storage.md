@@ -20,7 +20,7 @@ The map is [`sequential-storage`](https://docs.rs/sequential-storage/). A put ap
 
 The kernel stamps the owner id into the stored key. The owner is the slot of the app or the driver that called. The image passes the name only. Two images may use the same name. Each get returns that caller's value. One owner has a cap on keys. A put past the cap returns an error, and the other owner's keys still fit.
 
-A pin config row is specified in [board management](board.md#row). The key is the catalog pin. The value is the image id, the index, the mode, and the IO. The pin service writes it under a kernel owner, which is not a slot. An image's get of that key returns missing. The board file does not name the image.
+A pin config row is specified in [board management](board.md#row). The key is the catalog pin. The value is the mapping and the settings. A pulse, a level, and a sample are not in it. The pin service writes it under a kernel owner, which is not a slot. An image's get of that key returns missing. The board file does not name the image.
 
 Deleting an app or a driver drops the keys with that owner id. The manifest names those keys. That delete does not remove pin rows. The pin service deletes those keys on release. Every other key stays. The log is not scrubbed.
 

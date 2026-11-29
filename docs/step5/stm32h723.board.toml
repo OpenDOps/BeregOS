@@ -25,7 +25,8 @@ rx = "PD9"
 
 # tim1 is alone on TIM1, so a 5 ms period does not retune another channel.
 # D5 (PE11, TIM1_CH2) and D3 (PE13, TIM1_CH3) are left out of the catalog.
-# tim4 is one counter for tim4.ch4 and tim4.ch3. It allows only 20 ms.
+# tim4 is one counter for tim4.ch4 and tim4.ch3. It allows 20 ms and 5 ms, the same
+# shape as the host file, so the Timer rule can refuse a retune on this board too.
 
 [[timer]]
 id = "tim1"
@@ -33,7 +34,7 @@ periods_us = [20000, 5000]
 
 [[timer]]
 id = "tim4"
-periods_us = [20000]
+periods_us = [20000, 5000]
 
 [[timer]]
 id = "tim3"
@@ -180,8 +181,9 @@ idle = "float"
 # Ten PDM microphones. Each clock and data pin rests as an input.
 # Each data pin is one pair: select of one mic to GND,
 # select of the other to 3V3, both data pins tied together. Every CLK pin
-# goes to PE5. SAI1 has three PDM data pins on this package, SAI4 adds one
-# that is not also Ethernet, and the last pair is DFSDM.
+# goes to PE5. SAI1 samples mic.d1, mic.d2, and mic.d3 from SAI1_CK2.
+# RM0468 does not clock SAI4 or DFSDM from that pin, so mic.d4 and mic.d5
+# stay in the table and pin_capture does not arm them.
 # A5 is PF10 only after SB60 is open. SB60 on leaves PF10 as the analog input.
 
 [[pin]]
@@ -205,6 +207,8 @@ function = "SAI1_D1"
 mics = [1, 2]
 idle = "float"
 clock = "mic.clk"
+input = "window"
+window_us = 20000
 
 [[pin]]
 id = "mic.d2"
@@ -216,6 +220,8 @@ function = "SAI1_D2"
 mics = [3, 4]
 idle = "float"
 clock = "mic.clk"
+input = "window"
+window_us = 20000
 
 [[pin]]
 id = "mic.d3"
@@ -227,6 +233,8 @@ function = "SAI1_D3"
 mics = [5, 6]
 idle = "float"
 clock = "mic.clk"
+input = "window"
+window_us = 20000
 
 [[pin]]
 id = "mic.d4"
@@ -238,6 +246,8 @@ function = "SAI4_D1"
 mics = [7, 8]
 idle = "float"
 clock = "mic.clk"
+input = "window"
+window_us = 20000
 
 [[pin]]
 id = "mic.d5"
@@ -249,3 +259,5 @@ function = "DFSDM1_DATIN3"
 mics = [9, 10]
 idle = "float"
 clock = "mic.clk"
+input = "window"
+window_us = 20000

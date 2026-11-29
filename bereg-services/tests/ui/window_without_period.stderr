@@ -1,0 +1,27 @@
+error[E0080]: evaluation panicked: a window names its period
+  --> tests/ui/window_without_period.rs:3:16
+   |
+ 3 |   const _: Pin = Pin::new(
+   |  ________________^
+ 4 | |     "b1",
+ 5 | |     &[Mode::Gpio],
+ 6 | |     None,
+...  |
+18 | |     None,
+19 | | );
+   | |_^ evaluation of `_` failed inside this call
+   |
+note: inside `bereg_services::Pin::new`
+  --> src/lib.rs
+   |
+   |         pin.check();
+   |         ^^^^^^^^^^^
+note: inside `bereg_services::Pin::check`
+  --> $RUST/core/src/panic.rs
+   |
+   = note: the failure occurred here
+   |
+  ::: src/lib.rs
+   |
+   |                 None => panic!("a window names its period"),
+   |                         ----------------------------------- in this macro invocation

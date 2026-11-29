@@ -14,6 +14,8 @@ const _: Pin = Pin::new(
     &[1, 2],
     None,
     None,
+    None,
+    None,
 );
 
 fn main() {}

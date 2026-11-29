@@ -27,7 +27,7 @@ sequenceDiagram
   Abi-->>App: the datagram, in the app grant
 ```
 
-Hardware interrupts run kernel code only. They enqueue an event, wake a socket, or queue an image whose `schedule` deadline has passed. They do not branch into an app. A PWM frame updates the pin and does not queue the driver.
+Hardware interrupts run kernel code only. They enqueue an event, wake a socket, or queue an image whose `schedule` deadline has passed. They do not branch into an app. A PWM frame updates the pin and does not queue the driver. A gpio sample and a pdm sample call [notify](#notify).
 
 Each image has a level. The board sets it on the image record. The ready queue is one FIFO list per level. The executor polls the highest level that has an id. Within that level it polls the front and appends new ids at the back. An id already queued is not added again. A socket write is one way onto that queue: `send` or `try_send` into a socket with a waiting `recv` appends that waiter at its own level. It runs when its level is the highest that has an id and it is at the front of that level. The other way on is a `sleep` or `schedule` deadline. The timer handler appends that image when the deadline has passed. The first poll after a successful load also runs the image. A PWM frame does not. A stacked call is the exception: the waiter is polled next on the caller's deadline, ahead of every level, and the caller continues on the time left. The rules are [below](#stacked-call).
 
@@ -66,7 +66,13 @@ its stack is not current
 
 A parked app, waiting on `recv`, `sleep`, or `schedule`, has already returned. It is healthy and is not killed. A camera waiting for the next command is idle, not stuck.
 
-Waking is a socket or a deadline. Either one appends the image at its level, except a stacked call. The executor polls a stacked callee before it pops any level, and that poll spends the caller's deadline. Otherwise it polls the front of the highest level that has an id, on that image's stack, and arms that image's stuck budget. A higher level queued during the poll also arms the switch budget. The hardware interrupt that produced the bytes, or that noticed the deadline, stays in the kernel. `try_send` enqueues and wakes. It does not enter the image. A PWM frame is not a wake.
+Waking is a socket, a deadline, or [`notify`](#notify). A socket or a deadline appends the image at its level, except a stacked call. The executor polls a stacked callee before it pops any level, and that poll spends the caller's deadline. Otherwise it polls the front of the highest level that has an id, on that image's stack, and arms that image's stuck budget. A higher level queued during the poll also arms the switch budget. The hardware interrupt that produced the bytes, or that noticed the deadline, stays in the kernel. `try_send` enqueues and wakes. It does not enter the image. A PWM frame is not a wake.
+
+## Notify
+
+`notify(image)` appends that image at its level. It is idempotent. A call while the image is parked, absent from the level queue, and not the waiter of a stacked call appends it once. A call while the image is in the level queue, is that waiter, is on the CPU, or is already appended leaves the existing wake. The stacked poll stays next, and the caller resumes on the time left. The `schedule` deadline stays armed. After the image has been polled, a later `notify` may append it again. `notify` does not finish `schedule` or `sleep`, and it does not poll the image.
+
+A gpio sample and a pdm sample call it, once per reader the sample is for. The frame handler does not. An image whose kill has started is not notified.
 
 Each app and each driver has a fixed stack at the top of its grant. The kernel switches to that stack for `poll` and switches back when `poll` returns. A higher level queued inside the switch budget resumes that same stack after the higher image returns. The future stays where the preempted poll is writing it. A fault, a kill command, or the stuck budget restores the kernel stack and does not resume the image. The grant is then reclaimed without running that image's destructors. The other images keep running.
 
@@ -383,6 +389,7 @@ This is step 2 of the [implementation plan](../implementation-plan.md). The crat
 - [Gimbal and zoom](../app-design-example.md)
 - [Boot and port](boot.md)
 - [Platform API and ABI](platform-api.md)
+- [Board management](board.md)
 - [Step 2 plan](../step2/plan.md)
 - [Step 4 plan](../step4/plan.md)
 

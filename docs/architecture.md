@@ -14,6 +14,7 @@ Related docs:
 - [App install, update, and delete](app-lifecycle.md)
 - [Sockets](sockets.md)
 - [App design example: gimbal and zoom](app-design-example.md)
+- [Peripheral simulations](architecture/peripheral-simulations.md)
 - [Implementation plan](implementation-plan.md)
 - [Naming](naming.md)
 
@@ -188,13 +189,13 @@ idle = "low"
 
 The table says which pins exist, the modes each one can take, the periods a timer allows, and the idle level when nothing holds the row. It also says how much RAM the loader may hand to grants, and the cap on one grant. Changing this file is a new kernel image. The file does not name an image.
 
-The pin service in `bereg-services` is the only code that reads that table and changes a pin. Install remembers the image's pin list and writes no row. `reassign(pin, image, index, mode)` is the management command that creates a row. The row binds `mode`. The image calls the seven pin functions by index. The calls, the row, and the frame are in [board management](architecture/board.md). The service refuses a period off that timer's list. The timer interrupt stays in the service and emits a frame only for a bound pwm entry that has a stored period and pulse. On uninstall or kill, `bereg-kernel` calls the service. The service drops that image's rows, stops the channels, and drives the idle level. The pin stays free. The image is not the pin manager.
+The pin service in `bereg-services` is the only code that reads that table and changes a pin. Install remembers the image's pin list and writes no row. `reassign(pin, image, index, mode)` is the management command that creates a row. The row names `mode`. The image calls the pin functions by index. The finished signature is eleven entries at `ABI_VERSION` 4, in [board management](architecture/board.md#signature). The vtable in this tree fills the prefix through `pin_set_pulse`. Substep 5.8b is when this page names each call the vtable has. The service refuses a period off that timer's list. The timer interrupt stays in the service and emits a frame only for a leased pwm entry that has a stored period and pulse. On uninstall or kill, `bereg-kernel` calls the service. The service drops that image's rows, stops the channels, and drives the idle level. The pin stays free. The image is not the pin manager.
 
 An image asks whether an index is leased. It does not open `board.toml` and it does not see the pad or the catalog id. Some of its entries may be leased while others are not. The inventory prints each config row: the pin and the image that holds it.
 
 `pin_set_period` stores the frame the driver selects. An MG996 driver stores 20 ms. A faster servo stores a shorter period from that timer's list. `pin_set_pulse` stores the width. The timer interrupt applies both and does not call the driver. `sleep` and `schedule` are a different deadline: they decide when the executor resumes the future. The frame keeps pulsing while the lease holds both numbers.
 
-One binding has one active driver. A second driver for `gimbal` replaces the first. Two product apps can run beside it. They talk to the driver only on the binding's datagram socket. The worked example is [gimbal and zoom](app-design-example.md). Install and uninstall of that slot are specified in [app lifecycle](app-lifecycle.md).
+One binding has one active driver. A second driver for `gimbal` replaces the first. Two product apps can run beside it. They talk to the driver only on the binding's datagram socket. The worked example is [gimbal and zoom](app-design-example.md). Install and uninstall of that slot are specified in [app lifecycle](app-lifecycle.md). A test puts a virtual servo or a virtual microphone on the other side of a pin as in [peripheral simulations](architecture/peripheral-simulations.md).
 
 ## Async design
 
@@ -205,7 +206,7 @@ There is one executor, in the kernel. An app is a `poll` function the kernel cal
 extern "C" fn app_poll(ctx: *mut AppCtx) -> PollStatus;
 ```
 
-`Host` methods are the vtable in `bereg-abi`, specified as the [platform API](architecture/platform-api.md): sleep, socket open, socket send, socket recv, grant alloc, grant free, and, when the image lists pins, `pin_leased`, set level, listen, remove, set period, and set pulse. They are function pointers. The compiler cannot inline them into the app, and that is the accepted cost of installing apps separately. A sensor read or a socket wait hides those cycles. A hardware deadline never uses the vtable. It is an RTIC handler in the kernel. The driver call stores a period or a pulse width. The timer interrupt is already running.
+`Host` methods are the vtable in `bereg-abi`, specified as the [platform API](architecture/platform-api.md): sleep, socket open, socket send, socket recv, grant alloc, grant free, and the pin calls in the [signature](architecture/board.md#signature). That signature is eleven pin entries at `ABI_VERSION` 4. The vtable in this tree fills the prefix through `pin_set_pulse`. They are function pointers. The compiler cannot inline them into the app, and that is the accepted cost of installing apps separately. A sensor read or a socket wait hides those cycles. A hardware deadline never uses the vtable. It is an RTIC handler in the kernel. The driver call stores a period or a pulse width. The timer interrupt is already running.
 
 ```mermaid
 sequenceDiagram

@@ -1,0 +1,27 @@
+error[E0080]: evaluation panicked: a window belongs on an input pin
+  --> tests/ui/window_on_clock.rs:3:16
+   |
+ 3 |   const _: Pin = Pin::new(
+   |  ________________^
+ 4 | |     "mic.clk",
+ 5 | |     &[Mode::Pdm],
+ 6 | |     None,
+...  |
+18 | |     Some(20000),
+19 | | );
+   | |_^ evaluation of `_` failed inside this call
+   |
+note: inside `bereg_services::Pin::new`
+  --> src/lib.rs
+   |
+   |         pin.check();
+   |         ^^^^^^^^^^^
+note: inside `bereg_services::Pin::check`
+  --> $RUST/core/src/panic.rs
+   |
+   = note: the failure occurred here
+   |
+  ::: src/lib.rs
+   |
+   |             panic!("a window belongs on an input pin");
+   |             ------------------------------------------ in this macro invocation

@@ -20,7 +20,7 @@ const LISTED: &[&str] = &[
 ];
 
 /// The board page's finished signature. Substeps append entries. `ABI_VERSION` stays 4.
-const FINISHED_PIN_ENTRIES: usize = 10;
+const FINISHED_PIN_ENTRIES: usize = 11;
 
 #[derive(Clone)]
 struct Entry {
@@ -69,7 +69,7 @@ fn docs_name_the_landed_calls() {
     assert_eq!(
         doc.len(),
         FINISHED_PIN_ENTRIES,
-        "the board page lists ten pin entries"
+        "the board page lists eleven pin entries"
     );
     assert!(
         code.len() <= doc.len(),

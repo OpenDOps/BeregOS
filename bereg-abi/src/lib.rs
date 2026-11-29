@@ -167,15 +167,62 @@ pub struct AppHeader {
     /// [`MAGIC`]. ASCII `OSP1`. The loader refuses any other value.
     pub magic: u32,
     pub abi: u16,
+    pub _pad_abi: u16,
     pub grant_bytes: u32,
     /// Transport window in this image's grant. Zero lends nothing.
     pub window_bytes: u32,
     pub entry: extern "C" fn(*mut AppCtx) -> PollStatus,
-    /// Length of [`Self::pins`]. Zero leaves the seven pin entries null.
+    /// Length of [`Self::pins`]. Zero still receives the pin pointers.
     pub pin_count: u16,
+    pub _pad_pins: HeaderPad,
     /// Modes, in order. A pointer outside the image is refused.
     pub pins: *const PinNeed,
 }
+
+/// Bytes between `pin_count` and `pins`. Two on a 32-bit target, six on a 64-bit target.
+#[cfg(target_pointer_width = "32")]
+pub type HeaderPad = u16;
+/// Bytes between `pin_count` and `pins`. Two on a 32-bit target, six on a 64-bit target.
+#[cfg(target_pointer_width = "64")]
+pub type HeaderPad = [u16; 3];
+
+/// The padding a header literal stores. It is zero.
+pub const fn pin_pad() -> HeaderPad {
+    #[cfg(target_pointer_width = "32")]
+    {
+        0
+    }
+    #[cfg(target_pointer_width = "64")]
+    {
+        [0; 3]
+    }
+}
+
+const _: () = {
+    use core::mem::offset_of;
+    assert!(offset_of!(AppHeader, magic) == 0);
+    assert!(offset_of!(AppHeader, abi) == 4);
+    assert!(offset_of!(AppHeader, _pad_abi) == 6);
+    assert!(offset_of!(AppHeader, grant_bytes) == 8);
+    assert!(offset_of!(AppHeader, window_bytes) == 12);
+    assert!(offset_of!(AppHeader, entry) == 16);
+};
+#[cfg(target_pointer_width = "32")]
+const _: () = {
+    use core::mem::{offset_of, size_of};
+    assert!(offset_of!(AppHeader, pin_count) == 20);
+    assert!(offset_of!(AppHeader, _pad_pins) == 22);
+    assert!(offset_of!(AppHeader, pins) == 24);
+    assert!(size_of::<AppHeader>() == 28);
+};
+#[cfg(target_pointer_width = "64")]
+const _: () = {
+    use core::mem::{offset_of, size_of};
+    assert!(offset_of!(AppHeader, pin_count) == 24);
+    assert!(offset_of!(AppHeader, _pad_pins) == 26);
+    assert!(offset_of!(AppHeader, pins) == 32);
+    assert!(size_of::<AppHeader>() == 40);
+};
 
 /// The header is a constant blob. `pins` addresses immutable [`PinNeed`] entries.
 unsafe impl Sync for AppHeader {}

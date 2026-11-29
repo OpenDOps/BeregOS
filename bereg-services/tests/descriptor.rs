@@ -1,10 +1,10 @@
-//! Step 5 descriptor gates. The three board files compile into one table type.
+//! Substep 5.1 descriptor gates. The three board files compile into one table type.
 //! The fixture header lists modes and no catalog id.
 
 use core::mem::size_of;
 
 use bereg_abi::{AppCtx, AppHeader, PinNeed, PollStatus, ABI_VERSION, MAGIC, PIN_GPIO, PIN_PWM};
-use bereg_services::{Idle, Layout, Mode, Pin, Timer, ESP32, H723, HOST};
+use bereg_services::{Board, Idle, Layout, Mode, Pin, Timer, ESP32, H723, HOST};
 
 const HOST_SRC: &str = include_str!("../../docs/step5/host.board.toml");
 const H723_SRC: &str = include_str!("../../docs/step5/stm32h723.board.toml");
@@ -23,10 +23,12 @@ extern "C" fn unused(_ctx: *mut AppCtx) -> PollStatus {
 static HEADER: AppHeader = AppHeader {
     magic: MAGIC,
     abi: ABI_VERSION,
+    _pad_abi: 0,
     grant_bytes: 4096,
     window_bytes: 0,
     entry: unused,
     pin_count: 3,
+    _pad_pins: bereg_abi::pin_pad(),
     pins: NEEDS.as_ptr(),
 };
 
@@ -47,24 +49,32 @@ fn catalog_is_the_file() {
 
 #[test]
 fn board_files_match_the_modes() {
+    // The H723 file has the host file's timer shape: the same timers, the same
+    // periods on each, and the same channels on each, in catalog order.
+    assert_eq!(topology(&H723), topology(&HOST));
+    assert_eq!(
+        topology(&HOST),
+        vec![
+            ("tim1", &[20000, 5000][..], vec!["tim1.ch1"]),
+            ("tim4", &[20000, 5000][..], vec!["tim4.ch4", "tim4.ch3"]),
+            ("tim3", &[20000][..], vec!["tim3.ch1"]),
+        ]
+    );
+    // The ESP32 file gives each channel its own timer, so no retune can happen there.
+    assert_eq!(
+        topology(&ESP32),
+        vec![
+            ("ledc.timer0", &[20000, 5000][..], vec!["ledc0"]),
+            ("ledc.timer1", &[20000][..], vec!["ledc1"]),
+            ("ledc.timer2", &[20000][..], vec!["ledc2"]),
+            ("ledc.timer3", &[20000][..], vec!["ledc3"]),
+        ]
+    );
     for board in [&H723, &ESP32] {
-        let mut pwm = 0;
-        for pin in board.pins {
-            if !pin.modes.contains(&Mode::Pwm) {
-                continue;
-            }
-            pwm += 1;
-            assert!(pin.modes.contains(&Mode::Pwm), "{}", pin.id);
+        for pin in board.pins.iter().filter(|pin| pin.modes.contains(&Mode::Pwm)) {
             assert_eq!(pin.idle, Some(Idle::Low), "{}", pin.id);
             assert!(pin.pad.is_some(), "{}", pin.id);
-            let timer = board.timer(pin.timer.unwrap()).unwrap();
-            if pin.id == "tim1.ch1" || pin.id == "ledc0" {
-                assert_eq!(timer.periods_us, &[20000, 5000], "{}", pin.id);
-            } else {
-                assert_eq!(timer.periods_us, &[20000], "{}", pin.id);
-            }
         }
-        assert_eq!(pwm, 4);
     }
     for pin in H723.pins {
         if pin.modes.contains(&Mode::Reserved) {
@@ -80,11 +90,22 @@ fn board_files_match_the_modes() {
         if pin.id == "mic.clk" {
             assert_eq!(pin.role, Some("clock"), "{}", pin.id);
             assert!(pin.clock.is_none(), "{}", pin.id);
+            assert!(pin.input.is_none(), "{}", pin.id);
+            assert!(pin.window_us.is_none(), "{}", pin.id);
         } else if pin.id.starts_with("mic.d") {
             assert!(pin.role.is_none(), "{}", pin.id);
             assert_eq!(pin.clock, Some("mic.clk"), "{}", pin.id);
+            assert_eq!(pin.input, Some("window"), "{}", pin.id);
+            assert_eq!(pin.window_us, Some(20000), "{}", pin.id);
+        } else {
+            assert!(pin.input.is_none(), "{}", pin.id);
+            assert!(pin.window_us.is_none(), "{}", pin.id);
         }
     }
+    assert!(ESP32
+        .pins
+        .iter()
+        .all(|pin| pin.input.is_none() && pin.window_us.is_none()));
     assert!(HOST.pins.iter().all(|pin| pin.pad.is_none()));
     for src in [HOST_SRC, H723_SRC, ESP32_SRC] {
         names_no_image(src);
@@ -129,11 +150,30 @@ fn image_lists_modes_only() {
     assert_eq!(modes[2].mode, PIN_GPIO);
 }
 
+/// Each timer in declaration order, its periods, and the pwm pins that name it in catalog order.
+fn topology(board: &Board) -> Vec<(&'static str, &'static [u32], Vec<&'static str>)> {
+    board
+        .timers
+        .iter()
+        .map(|timer| {
+            let channels = board
+                .pins
+                .iter()
+                .filter(|pin| pin.modes.contains(&Mode::Pwm) && pin.timer == Some(timer.id))
+                .map(|pin| pin.id)
+                .collect();
+            (timer.id, timer.periods_us, channels)
+        })
+        .collect()
+}
+
 fn expect(pin: &Pin, id: &str, timer: &str) {
     assert_eq!(pin.id, id);
     assert_eq!(pin.modes, &[Mode::Pwm, Mode::Gpio]);
     assert_eq!(pin.timer, Some(timer));
     assert_eq!(pin.idle, Some(Idle::Low));
+    assert!(pin.input.is_none());
+    assert!(pin.window_us.is_none());
     assert_eq!(HOST.timer(timer).unwrap().id, timer);
 }
 

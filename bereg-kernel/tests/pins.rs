@@ -1,4 +1,4 @@
-//! Step 5 vtable gates. ABI 4, a filled pin list, and a `pins` pointer outside the image.
+//! Substep 5.2 vtable gates. ABI 4, a filled pin list, and a `pins` pointer outside the image.
 
 use bereg_abi::PollStatus;
 use bereg_kernel::{LoadError, Loader};
@@ -33,10 +33,17 @@ fn empty_list_fills_the_pin_entries() {
     assert!(table.pin_set_pulse.is_some());
     assert_eq!(loader.turn(), Some(PollStatus::Ready));
     assert_eq!(loader.polls(id), Some(1));
-    assert_eq!(loader.read::<i32>(id, c"OS_APP_PIN_LEASED"), Some(-1));
-    assert_eq!(loader.read::<i32>(id, c"OS_APP_PIN_LEVEL"), Some(-1));
-    assert_eq!(loader.read::<i32>(id, c"OS_APP_PIN_LISTEN"), Some(-1));
-    assert_eq!(loader.read::<i32>(id, c"OS_APP_PIN_REMOVE"), Some(-1));
+    for name in [
+        c"OS_APP_PIN_LEASED",
+        c"OS_APP_PIN_SET_LEVEL",
+        c"OS_APP_PIN_LISTEN",
+        c"OS_APP_PIN_LEVEL",
+        c"OS_APP_PIN_REMOVE",
+        c"OS_APP_PIN_SET_PERIOD",
+        c"OS_APP_PIN_SET_PULSE",
+    ] {
+        assert_eq!(loader.read::<i32>(id, name), Some(-1), "{name:?} is Unavailable");
+    }
 }
 
 #[test]

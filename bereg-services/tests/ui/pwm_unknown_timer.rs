@@ -28,6 +28,8 @@ const _: Board = Board::new(
         &[],
         None,
         None,
+        None,
+        None,
     )],
 );
 

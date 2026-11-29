@@ -7,8 +7,8 @@ error[E0080]: evaluation panicked: reserved is the only mode, with no timer and 
  5 | |     &[Mode::Reserved],
  6 | |     None,
 ...  |
-16 | |     None,
-17 | | );
+18 | |     None,
+19 | | );
    | |_^ evaluation of `_` failed inside this call
    |
 note: inside `bereg_services::Pin::new`

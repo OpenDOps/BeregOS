@@ -1,4 +1,4 @@
-//! Step 5 gates. One image, polled by the executor. The test drives the clock.
+//! Step 2 substep 5. One image, polled by the executor. The test drives the clock.
 
 use bereg_abi::{PollStatus, ABI_VERSION};
 use bereg_kernel::{AppReport, Loader};

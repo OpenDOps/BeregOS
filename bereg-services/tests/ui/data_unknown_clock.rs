@@ -28,6 +28,8 @@ const _: Board = Board::new(
         &[1, 2],
         None,
         Some("missing"),
+        None,
+        None,
     )],
 );
 

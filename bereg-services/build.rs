@@ -54,7 +54,7 @@ fn emit(out: &mut String, name: &str, text: &str) {
     out.push_str("    ],\n    &[\n");
     for pin in &board.pins {
         out.push_str(&format!(
-            "        Pin::new(\n            \"{id}\",\n            &[{modes}],\n            {timer},\n            {idle},\n            {pad},\n            {header},\n            {af},\n            {channel},\n            {speed},\n            {function},\n            &[{mics}],\n            {role},\n            {clock},\n        ),\n",
+            "        Pin::new(\n            \"{id}\",\n            &[{modes}],\n            {timer},\n            {idle},\n            {pad},\n            {header},\n            {af},\n            {channel},\n            {speed},\n            {function},\n            &[{mics}],\n            {role},\n            {clock},\n            {input},\n            {window_us},\n        ),\n",
             id = pin.id,
             modes = pin.modes.join(", "),
             timer = opt_str(pin.timer.as_deref()),
@@ -73,6 +73,8 @@ fn emit(out: &mut String, name: &str, text: &str) {
                 .join(", "),
             role = pin.role,
             clock = opt_str(pin.clock.as_deref()),
+            input = pin.input,
+            window_us = opt_u32(pin.window_us),
         ));
     }
     out.push_str("    ],\n);\n\n");
@@ -137,6 +139,8 @@ struct PinRaw {
     mics: Vec<u32>,
     role: String,
     clock: Option<String>,
+    input: String,
+    window_us: Option<u32>,
 }
 
 enum Place {
@@ -192,6 +196,8 @@ fn parse(text: &str) -> BoardRaw {
                         mics: Vec::new(),
                         role: "None".to_string(),
                         clock: None,
+                        input: "None".to_string(),
+                        window_us: None,
                     });
                     place = Place::Pin(pins.len() - 1);
                 }
@@ -293,6 +299,14 @@ fn parse(text: &str) -> BoardRaw {
                         };
                     }
                     "clock" => pin.clock = Some(value.string(line_no)),
+                    "input" => {
+                        let text = value.string(line_no);
+                        pin.input = match text.as_str() {
+                            "window" => "Some(\"window\")".to_string(),
+                            other => panic!("line {line_no}: input {other}"),
+                        };
+                    }
+                    "window_us" => pin.window_us = Some(value.int(line_no)),
                     other => panic!("line {line_no}: unknown pin key {other}"),
                 }
             }

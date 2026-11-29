@@ -8,4 +8,6 @@ fn table_refuses_a_bad_pin() {
     t.compile_fail("tests/ui/pwm_unknown_timer.rs");
     t.compile_fail("tests/ui/data_without_clock.rs");
     t.compile_fail("tests/ui/data_unknown_clock.rs");
+    t.compile_fail("tests/ui/window_without_period.rs");
+    t.compile_fail("tests/ui/window_on_clock.rs");
 }

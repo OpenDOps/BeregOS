@@ -7,8 +7,8 @@ error[E0080]: evaluation panicked: a pin names a timer that is not declared
  5 | |     None,
  6 | |     1024,
 ...  |
-31 | |     )],
-32 | | );
+33 | |     )],
+34 | | );
    | |_^ evaluation of `_` failed inside this call
    |
 note: inside `Board::new`

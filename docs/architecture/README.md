@@ -32,7 +32,7 @@ Board, storage, and networking are services. The services row is the rule they s
 - Sockets: [sockets](../sockets.md), [step 3 plan](../step3/plan.md)
 - Platform API and ABI: [app header](../architecture.md#slots), [the vtable](../architecture.md#async-design), [ABI change](../app-lifecycle.md#kernel-update-and-abi-change), [audit](../app-lifecycle.md#audit-before-a-signature-exists)
 - Services: [kernel services](../architecture.md#async-design), [`bereg-services`](../architecture.md#modules)
-- Board: [board descriptor](../architecture.md#board-descriptor-and-the-pin-service), [pin assignment](../app-lifecycle.md#pin-assignment), [gimbal and zoom](../app-design-example.md), [step 5 plan](../step5/plan.md)
+- Board: [board descriptor](../architecture.md#board-descriptor-and-the-pin-service), [pin assignment](../app-lifecycle.md#pin-assignment), [gimbal and zoom](../app-design-example.md), [peripheral simulations](peripheral-simulations.md), [step 5 plan](../step5/plan.md)
 - Storage: [flash and the data partition](../app-lifecycle.md#flash), [step 8](../implementation-plan.md#step-8-storage)
 - Networking: [kinds](../sockets.md#kinds), [what the device reports](../app-lifecycle.md#what-the-device-reports), [step 7](../implementation-plan.md#step-7-networking), [ESP32 on QEMU](../implementation-plan.md#step-12-esp32-kernel-on-qemu)
 - Apps: [install, update, and delete](../app-lifecycle.md), [gimbal and zoom](../app-design-example.md), [step 6](../implementation-plan.md#step-6-apps-management), [the compacted pair](apps.md#the-compacted-pair)
